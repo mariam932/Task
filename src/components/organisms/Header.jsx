@@ -11,11 +11,9 @@ export default function Header({ activeProject, view, onViewChange, onSave, onAd
     >
       <div>
         <h1 style={{ fontSize: 17, fontWeight: 500, margin: 0, color: "#111827" }}>
-          Welcome to the Portal
+          Welcome to the Dashboard
         </h1>
-        <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 0" }}>
-          Discover the latest updates here
-        </p>
+        
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         {activeProject && (
