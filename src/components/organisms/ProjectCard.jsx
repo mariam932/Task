@@ -22,7 +22,7 @@ function hoverHandlers(selected) {
   };
 }
 
-function GridCard({ project, selected, onSelect }) {
+function GridCard({ project, selected, onSelect, onEdit, onDelete }) {
   const sm = STATUS_META[project.status] ?? STATUS_META.active;
   return (
     <div
@@ -46,18 +46,19 @@ function GridCard({ project, selected, onSelect }) {
         {project.name}
       </div>
       <div style={{ fontSize: 11, color: "#6B7280" }}>
-        {project.category} · {project.team} members
+        Category {project.category} · {project.team} people
       </div>
       <Badge label={sm.label} color={sm.color} bg={sm.bg} />
       <div>
         <div style={{ fontSize: 10, color: "#9CA3AF", marginBottom: 3 }}>{project.progress}%</div>
         <ProgressBar value={project.progress} />
       </div>
+      <ActionButtons project={project} onEdit={onEdit} onDelete={onDelete} />
     </div>
   );
 }
 
-function FullCard({ project, selected, onSelect }) {
+function FullCard({ project, selected, onSelect, onEdit, onDelete }) {
   const sm = STATUS_META[project.status] ?? STATUS_META.active;
   return (
     <div
@@ -86,7 +87,7 @@ function FullCard({ project, selected, onSelect }) {
       </p>
       <hr style={{ border: "none", borderTop: "1px solid #F3F4F6", margin: 0 }} />
       {[
-        ["Lead", project.lead],
+        ["Manager", project.lead],
         ["Team", `${project.team} people`],
         ["Budget", `${project.budget} EGP`],
       ].map(([k, v]) => (
@@ -97,11 +98,12 @@ function FullCard({ project, selected, onSelect }) {
       ))}
       <Badge label={sm.label} color={sm.color} bg={sm.bg} />
       <LabeledProgress label="Progress" value={project.progress} />
+      <ActionButtons project={project} onEdit={onEdit} onDelete={onDelete} />
     </div>
   );
 }
 
-function ItemRow({ project, selected, onSelect }) {
+function ItemRow({ project, selected, onSelect, onEdit, onDelete }) {
   const sm = STATUS_META[project.status] ?? STATUS_META.active;
   return (
     <div
@@ -137,10 +139,48 @@ function ItemRow({ project, selected, onSelect }) {
       </div>
       <div style={{ textAlign: "right", flexShrink: 0 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>{project.team}</div>
-        <div style={{ fontSize: 10, color: "#9CA3AF" }}>members</div>
+        <div style={{ fontSize: 10, color: "#9CA3AF" }}>people</div>
       </div>
       <Badge label={sm.label} color={sm.color} bg={sm.bg} />
       {selected && <SelectedDot />}
+      <ActionButtons project={project} onEdit={onEdit} onDelete={onDelete} />
+    </div>
+  );
+}
+
+function ActionButtons({ project, onEdit, onDelete }) {
+  const buttonStyle = {
+    border: "1px solid #E5E7EB",
+    borderRadius: 8,
+    background: "#fff",
+    color: "#374151",
+    fontSize: 12,
+    padding: "6px 10px",
+    cursor: "pointer",
+  };
+
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onEdit(project);
+        }}
+        style={buttonStyle}
+      >
+        ✎ Edit
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(project);
+        }}
+        style={{ ...buttonStyle, borderColor: "#F3D0D0", color: "#B91C1C" }}
+      >
+        🗑 Delete
+      </button>
     </div>
   );
 }
@@ -151,7 +191,15 @@ const VARIANTS = { grid: GridCard, card: FullCard, items: ItemRow };
  * Single card renderer — pick a visual variant via `variant` prop.
  * Selection is click-to-toggle, no checkbox.
  */
-export default function ProjectCard({ project, variant, selected, onSelect }) {
+export default function ProjectCard({ project, variant, selected, onSelect, onEdit, onDelete }) {
   const Variant = VARIANTS[variant] ?? GridCard;
-  return <Variant project={project} selected={selected} onSelect={onSelect} />;
+  return (
+    <Variant
+      project={project}
+      selected={selected}
+      onSelect={onSelect}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />
+  );
 }

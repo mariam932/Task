@@ -35,8 +35,8 @@ export default function SidebarDetails({ project }) {
       </p>
 
       <div style={{ borderTop: "1px solid #F3F4F6", paddingTop: 9 }}>
-        <KeyValueRow label="👤 Lead" value={project.lead} />
-        <KeyValueRow label="👥 Team" value={`${project.team} people`} />
+        <KeyValueRow label="👤 Manager" value={project.lead} />
+        <KeyValueRow label="👥 Team" value={`${project.team} members`} />
         <KeyValueRow label="💰 Budget" value={`${project.budget} EGP`} />
         <KeyValueRow label="📅 Deadline" value={project.deadline} />
       </div>
@@ -53,7 +53,7 @@ export default function SidebarDetails({ project }) {
       </div>
 
       <div style={{ borderTop: "1px solid #F3F4F6", paddingTop: 9 }}>
-        <div style={{ fontSize: 10, color: "#9CA3AF", marginBottom: 5 }}>TAGS</div>
+        <div style={{ fontSize: 10, color: "#9CA3AF", marginBottom: 5 }}>Tags</div>
         <TagList tags={project.tags} />
       </div>
     </div>

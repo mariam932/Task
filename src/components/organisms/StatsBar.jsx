@@ -11,8 +11,8 @@ export default function StatsBar({ projects }) {
   const stats = [
     ["Total", projects.length, "#111827"],
     ["Active", projects.filter((p) => p.status === "active").length, "#1D5FA6"],
-    ["Done", projects.filter((p) => p.status === "done").length, "#1A7A45"],
-    ["Late", projects.filter((p) => p.status === "late").length, "#B91C1C"],
+    ["Completed", projects.filter((p) => p.status === "done").length, "#1A7A45"],
+    ["Overdue", projects.filter((p) => p.status === "late").length, "#B91C1C"],
   ];
 
   return (
