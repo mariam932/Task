@@ -17,9 +17,17 @@ export default function PageCompareSlider({ before, after, isOpen, onClose }) {
     axis: "horizontal",
     initial: 100,
   });
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 900px)").matches);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 900px)").matches
+      : false
+  );
 
   useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+
     const media = window.matchMedia("(max-width: 900px)");
     const onChange = (event) => setIsMobile(event.matches);
     onChange(media);

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { STATUS_META } from "../../data/projects";
 import Badge from "../atoms/Badge";
 import IconTile from "../atoms/IconTile";
@@ -22,7 +23,7 @@ function hoverHandlers(selected) {
   };
 }
 
-function GridCard({ project, selected, onSelect, onEdit, onDelete }) {
+function GridCard({ project, selected, onSelect, onEdit, onDelete, titleRenderer }) {
   const sm = STATUS_META[project.status] ?? STATUS_META.active;
   return (
     <div
@@ -43,7 +44,7 @@ function GridCard({ project, selected, onSelect, onEdit, onDelete }) {
         {selected && <SelectedDot />}
       </div>
       <div style={{ fontSize: 13, fontWeight: 500, color: "#111827", lineHeight: 1.3 }}>
-        {project.name}
+        {titleRenderer()}
       </div>
       <div style={{ fontSize: 11, color: "#6B7280" }}>
         Category {project.category} · {project.team} people
@@ -58,7 +59,7 @@ function GridCard({ project, selected, onSelect, onEdit, onDelete }) {
   );
 }
 
-function FullCard({ project, selected, onSelect, onEdit, onDelete }) {
+function FullCard({ project, selected, onSelect, onEdit, onDelete, titleRenderer }) {
   const sm = STATUS_META[project.status] ?? STATUS_META.active;
   return (
     <div
@@ -74,10 +75,10 @@ function FullCard({ project, selected, onSelect, onEdit, onDelete }) {
         gap: 10,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
         <IconTile icon={project.icon} size={42} fontSize={22} />
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 500, color: "#111827" }}>{project.name}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: "#111827" }}>{titleRenderer()}</div>
           <div style={{ fontSize: 12, color: "#6B7280" }}>{project.category}</div>
         </div>
         {selected && <SelectedDot size={15} />}
@@ -103,7 +104,7 @@ function FullCard({ project, selected, onSelect, onEdit, onDelete }) {
   );
 }
 
-function ItemRow({ project, selected, onSelect, onEdit, onDelete }) {
+function ItemRow({ project, selected, onSelect, onEdit, onDelete, titleRenderer }) {
   const sm = STATUS_META[project.status] ?? STATUS_META.active;
   return (
     <div
@@ -115,33 +116,41 @@ function ItemRow({ project, selected, onSelect, onEdit, onDelete }) {
         border: cardBorder(selected),
         padding: "10px 14px",
         display: "flex",
+        flexWrap: "wrap",
         alignItems: "center",
         gap: 12,
       }}
     >
-      <IconTile icon={project.icon} size={34} fontSize={18} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>{project.name}</div>
+      <div style={{ flex: "0 0 auto" }}>
+        <IconTile icon={project.icon} size={34} fontSize={18} />
+      </div>
+      <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "#111827", wordBreak: "break-word" }}>{titleRenderer()}</div>
         <div
           style={{
-            fontSize: 11, color: "#9CA3AF", overflow: "hidden",
-            textOverflow: "ellipsis", whiteSpace: "nowrap",
+            fontSize: 11,
+            color: "#9CA3AF",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
           {project.description}
         </div>
       </div>
-      <div style={{ width: 90, flexShrink: 0 }}>
+      <div style={{ flex: "0 0 90px", minWidth: 70 }}>
         <div style={{ fontSize: 10, color: "#9CA3AF", marginBottom: 3, textAlign: "right" }}>
           {project.progress}%
         </div>
         <ProgressBar value={project.progress} />
       </div>
-      <div style={{ textAlign: "right", flexShrink: 0 }}>
+      <div style={{ flex: "0 0 70px", minWidth: 60, textAlign: "right" }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>{project.team}</div>
         <div style={{ fontSize: 10, color: "#9CA3AF" }}>people</div>
       </div>
-      <Badge label={sm.label} color={sm.color} bg={sm.bg} />
+      <div style={{ flex: "0 0 auto", minWidth: 80 }}>
+        <Badge label={sm.label} color={sm.color} bg={sm.bg} />
+      </div>
       {selected && <SelectedDot />}
       <ActionButtons project={project} onEdit={onEdit} onDelete={onDelete} />
     </div>
@@ -191,8 +200,59 @@ const VARIANTS = { grid: GridCard, card: FullCard, items: ItemRow };
  * Single card renderer — pick a visual variant via `variant` prop.
  * Selection is click-to-toggle, no checkbox.
  */
-export default function ProjectCard({ project, variant, selected, onSelect, onEdit, onDelete }) {
+export default function ProjectCard({
+  project,
+  variant,
+  selected,
+  onSelect,
+  onEdit,
+  onRename,
+  editingProjectId,
+  onDelete,
+}) {
   const Variant = VARIANTS[variant] ?? GridCard;
+  const isEditing = editingProjectId === project.id;
+  const [draftName, setDraftName] = useState(project.name);
+
+  useEffect(() => {
+    setDraftName(project.name);
+  }, [project.name]);
+
+  const titleRenderer = () => {
+    if (!isEditing) {
+      return project.name;
+    }
+
+    return (
+      <input
+        type="text"
+        value={draftName}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => setDraftName(e.target.value)}
+        onBlur={() => onRename && onRename(project.id, draftName)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.currentTarget.blur();
+          }
+        }}
+        style={{
+          width: "100%",
+          maxWidth: "100%",
+          fontSize: 12,
+          fontWeight: 500,
+          color: "#111827",
+          border: "1px solid #D1D5DB",
+          borderRadius: 6,
+          padding: "4px 8px",
+          outline: "none",
+          background: "#F8FAFF",
+          boxSizing: "border-box",
+          minHeight: 28,
+        }}
+      />
+    );
+  };
+
   return (
     <Variant
       project={project}
@@ -200,6 +260,7 @@ export default function ProjectCard({ project, variant, selected, onSelect, onEd
       onSelect={onSelect}
       onEdit={onEdit}
       onDelete={onDelete}
+      titleRenderer={titleRenderer}
     />
   );
 }

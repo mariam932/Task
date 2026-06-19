@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clamp } from "../utils/format";
 
-/**
- * Drives a 0–100 slider value off vertical (or horizontal) drag,
- * inside the bounds of a container ref.
- *
- * @param {Object} options
- * @param {"vertical"|"horizontal"} options.axis - drag axis
- * @param {number} options.initial - initial percentage (0–100)
- */
 export function useDragSlider({ axis = "vertical", initial = 0 } = {}) {
   const [pct, setPct] = useState(initial);
   const containerRef = useRef(null);

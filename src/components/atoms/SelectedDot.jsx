@@ -1,3 +1,13 @@
 export default function SelectedDot({ size = 14 }) {
-  return <span style={{ fontSize: size, color: "#1D5FA6" }}>●</span>;
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: "#1D5FA6",
+      }}
+    />
+  );
 }

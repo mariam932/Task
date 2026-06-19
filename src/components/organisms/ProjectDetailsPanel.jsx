@@ -80,14 +80,15 @@ export default function ProjectDetailsPanel({ project, onUpdateProject }) {
   return (
     <div
       style={{
-        padding: "28px 32px",
+        padding: "24px 18px",
         display: "flex",
         flexDirection: "column",
         gap: 16,
-        height: "100%",
+        minHeight: "100%",
         boxSizing: "border-box",
         overflowY: "auto",
-        maxWidth: 480,
+        maxWidth: "100%",
+        width: "100%",
       }}
     >
       <ProjectHeader project={project} iconSize={34} titleSize={20} />
